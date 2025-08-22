@@ -1,0 +1,4 @@
+Circuit,Description,CompileTime,Status,ConstraintInfo,JSON_Size,Target_Dir_Size
+overflow_handling,Overflow Handling Edge Cases,0.138,SUCCESS,| Package           | Function | Expression Width     | ACIR Opcodes | Brillig Opcodes |,864 B,4.0K
+recursive_functions,Recursive Functions Edge Cases,0.188,SUCCESS,| Package             | Function | Expression Width     | ACIR Opcodes | Brillig Opcodes |,688 B,4.0K
+constraint_complexity,Constraint Complexity Edge Cases,0.138,SUCCESS,| Package               | Function         | Expression Width     | ACIR Opcodes | Brillig Opcodes |,3.66 KB,4.0K

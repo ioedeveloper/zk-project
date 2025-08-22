@@ -1,0 +1,3 @@
+Circuit,Description,CompileTime,Status,ConstraintInfo,JSON_Size,Target_Dir_Size
+native_if_else,Native If-Else Approach,0.196,SUCCESS,| Package        | Function         | Expression Width     | ACIR Opcodes | Brillig Opcodes |,1.96 KB,4.0K
+arithmetic_constraints,Arithmetic Constraints Approach,0.138,SUCCESS,| Package                | Function | Expression Width     | ACIR Opcodes | Brillig Opcodes |; | arithmetic_constraints | main     | Bounded { width: 4 } | 1            | 0               |,756 B,4.0K

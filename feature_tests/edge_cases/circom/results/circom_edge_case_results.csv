@@ -1,0 +1,4 @@
+Circuit,Description,CompileTime,Constraints,Info,R1CS_Size,WASM_Size,JS_Dir_Size,C++_Dir_Size
+overflow_handling,Overflow Handling Edge Cases,0.048,[32mtemplate instances[0m: 3,636 B,N/A,52K,228K
+recursive_components,Recursive Components Edge Cases,0.054,[32mtemplate instances[0m: 5,300 B,N/A,56K,232K
+constraint_complexity,Constraint Complexity Edge Cases,0.048,[32mtemplate instances[0m: 2,2.28 KB,N/A,52K,224K

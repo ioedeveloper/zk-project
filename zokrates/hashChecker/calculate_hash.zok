@@ -1,0 +1,9 @@
+import "hashes/poseidon/poseidon" as poseidon;
+
+def main(private field value1, private field value2, private field value3, private field value4, public field hash) -> field {
+    field[4] inputs = [value1, value2, value3, value4];
+    field calculatedHash = poseidon(inputs);
+    assert(calculatedHash == hash);
+    
+    return calculatedHash;
+} 

@@ -1,0 +1,90 @@
+// ============================================================================
+// CUSTOM OPERATIONS IN ZOKRATES
+// 
+// This circuit demonstrates advanced ZoKrates custom operations:
+// - Custom field arithmetic operations
+// - Complex mathematical patterns
+// - Advanced constraint generation
+// - Custom mathematical functions
+// ============================================================================
+
+// Custom field power function
+def field_power(private field base, private field exponent) -> field:
+    field result = 1
+    field current = base
+    
+    // Calculate power using repeated squaring
+    for i in 0..exponent:
+        if i == 0:
+            result = 1
+        else:
+            result = result * current
+            current = current * current
+    
+    return result
+
+// Custom field factorial function
+def field_factorial(private field n) -> field:
+    field result = 1
+    
+    // Calculate factorial using multiplication
+    for i in 1..n + 1:
+        result = result * i
+    
+    return result
+
+// Custom field polynomial evaluation
+def evaluate_polynomial(private field x, private field coeffs[4]) -> field:
+    field result = 0
+    field power = 1
+    
+    // Evaluate polynomial: coeffs[0] + coeffs[1]*x + coeffs[2]*x^2 + coeffs[3]*x^3
+    for i in 0..4:
+        result = result + coeffs[i] * power
+        power = power * x
+    
+    return result
+
+// Custom field matrix operations (2x2)
+def matrix_multiply(private field a[2][2], private field b[2][2]) -> (field, field, field, field):
+    // Matrix multiplication for 2x2 matrices
+    field c00 = a[0][0] * b[0][0] + a[0][1] * b[1][0]
+    field c01 = a[0][0] * b[0][1] + a[0][1] * b[1][1]
+    field c10 = a[1][0] * b[0][0] + a[1][1] * b[1][0]
+    field c11 = a[1][0] * b[0][1] + a[1][1] * b[1][1]
+    
+    return c00, c01, c10, c11
+
+// Custom field cryptographic operations
+def custom_crypto_operation(private field input, private field key) -> field:
+    // Custom cryptographic transformation
+    field temp1 = input * key
+    field temp2 = temp1 + key
+    field temp3 = temp2 * temp2
+    field temp4 = temp3 + input
+    field result = temp4 * key
+    
+    return result
+
+// Main function demonstrating custom operations
+def main(private field a, private field b, private field c, private field d, private field e) -> (field, field, field, field, field):
+    // Test field power function
+    field result1 = field_power(a, b)
+    
+    // Test field factorial function
+    field result2 = field_factorial(c)
+    
+    // Test polynomial evaluation
+    field coeffs[4] = [a, b, c, d]
+    field result3 = evaluate_polynomial(e, coeffs)
+    
+    // Test matrix multiplication
+    field matrix_a[2][2] = [[a, b], [c, d]]
+    field matrix_b[2][2] = [[b, c], [d, e]]
+    field m00, field m01, field m10, field m11 = matrix_multiply(matrix_a, matrix_b)
+    field result4 = m00 + m01 + m10 + m11
+    
+    // Test custom crypto operation
+    field result5 = custom_crypto_operation(a, b)
+    
+    return result1, result2, result3, result4, result5

@@ -1,0 +1,32 @@
+// ============================================================================
+// ZOKRATES CONDITIONAL CONTROL FLOW
+// 
+// This is ZoKrates' arithmetic approach:
+// - Uses arithmetic constraints
+// - No native if-else (like Circom)
+// - Same mathematical logic as other arithmetic approaches
+// ============================================================================
+
+def zokrates_conditional(field a, field b, field condition) -> field {
+    // Arithmetic approach: use multiplication to select paths
+    field temp1 = condition * (a + b);     // if condition == 1
+    field temp2 = (1 - condition) * (a - b); // if condition == 0
+    
+    // Output is the sum of both paths
+    field out = temp1 + temp2;
+    return out;
+}
+
+// ============================================================================
+// MAIN FUNCTION FOR TESTING
+// ============================================================================
+
+def main(private field a, private field b, private field condition) -> field {
+    // Arithmetic approach: use multiplication to select paths
+    field temp1 = condition * (a + b);     // if condition == 1
+    field temp2 = (1 - condition) * (a - b); // if condition == 0
+    
+    // Output is the sum of both paths
+    field out = temp1 + temp2;
+    return out;
+}

@@ -1,0 +1,4 @@
+---
+description: Update academic_paper.tex when new tests are added to the codebase or exisiting tests are modified, with the necessary academic paper documentation. Rather than single points for key finds (strengths and limitations), be explanatory on what it means and possible implications.
+alwaysApply: false
+---
