@@ -16,10 +16,6 @@ fn arithmetic_constraints_conditional(a: Field, b: Field, condition: Field) -> F
     temp1 + temp2
 }
 
-// ============================================================================
-// MAIN FUNCTION FOR TESTING
-// ============================================================================
-
 fn main(a: Field, b: Field, condition: Field) -> pub Field {
     arithmetic_constraints_conditional(a, b, condition)
 }
