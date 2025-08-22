@@ -1,4 +1,0 @@
-Language,Approach,CompileTime,Status,ConstraintInfo,File_Size
-circom,For Loop Approach,FAILED,ERROR,ERROR
-noir,For Loop Approach,FAILED,ERROR,ERROR
-zokrates,For Loop Approach,FAILED,ERROR,ERROR

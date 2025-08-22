@@ -10,7 +10,7 @@ console.log("Comparing For Loop vs While Loop Approaches");
 console.log("");
 
 // Create output directories
-const dirs = ['for_loop_output', 'while_loop_output', 'results'];
+const dirs = ['output', 'output/for_loop_output', 'output/while_loop_output', 'results'];
 dirs.forEach(dir => {
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
@@ -38,9 +38,10 @@ async function measureCircuit(circuitName, outputDir, description) {
             outputDir
         ];
         
-        execSync(`circom ${circomArgs.join(' ')}`, { 
+        const result = execSync(`circom ${circomArgs.join(' ')}`, { 
             stdio: 'pipe',
-            stderr: 'pipe'
+            stderr: 'pipe',
+            encoding: 'utf8'
         });
         
         const endTime = process.hrtime.bigint();
@@ -50,7 +51,7 @@ async function measureCircuit(circuitName, outputDir, description) {
         // Get constraint count and other metrics
         console.log("  📊 Analyzing constraints...");
         try {
-            const constraintInfo = execSync(`circom ${circuitName}.circom --c`, { 
+            const constraintInfo = execSync(`circom ${circuitName}.circom --c --output ${outputDir}`, { 
                 encoding: 'utf8',
                 stdio: 'pipe'
             });
@@ -59,6 +60,11 @@ async function measureCircuit(circuitName, outputDir, description) {
                 /(Constraints|Signals|Private|Public|Outputs|template instances|wires|labels)/.test(line)
             );
             console.log(`  ${constraintLines.join('\n  ')}`);
+            
+            // Clean up constraint lines for CSV (remove ANSI color codes)
+            const cleanConstraintLines = constraintLines.map(line => 
+                line.replace(/\x1b\[[0-9;]*m/g, '').replace(/\u001b\[[0-9;]*m/g, '')
+            );
             
             // Get file sizes
             console.log("  📁 Measuring file sizes...");
@@ -93,20 +99,72 @@ async function measureCircuit(circuitName, outputDir, description) {
                 console.log(`  C++ directory size: ${cppDirSize}`);
             }
             
-            // Record results
-            const resultLine = `${circuitName},${description},${compileTime.toFixed(3)},${constraintLines.join(';')},${r1csSize},${wasmSize},${jsDirSize},${cppDirSize}`;
+            // Record results - ensure 9 columns to match header
+            const resultLine = `${circuitName},${description},${compileTime.toFixed(3)},${cleanConstraintLines.join(';')},,${r1csSize},${wasmSize},${jsDirSize},${cppDirSize}`;
             fs.appendFileSync('results/circom_loop_comparison_results.csv', resultLine + '\n');
             
         } catch (error) {
             console.log("  ⚠️ Constraint analysis failed");
-            const resultLine = `${circuitName},${description},${compileTime.toFixed(3)},ANALYSIS_FAILED,${r1csSize},${wasmSize},${jsDirSize},${cppDirSize}`;
+            
+            // Extract error message for constraint analysis
+            let errorMessage = "Constraint analysis failed";
+            if (error.stderr) {
+                errorMessage = error.stderr.toString().trim();
+            } else if (error.message) {
+                errorMessage = error.message;
+            }
+            
+            // Clean up error message for CSV (remove newlines, quotes, and ANSI color codes)
+            errorMessage = errorMessage
+                .replace(/\n/g, '; ')
+                .replace(/"/g, '""')
+                .replace(/\x1b\[[0-9;]*m/g, '') // Remove ANSI color codes
+                .replace(/\u001b\[[0-9;]*m/g, ''); // Remove alternative ANSI codes
+            
+            const resultLine = `${circuitName},${description},${compileTime.toFixed(3)},ANALYSIS_FAILED,${errorMessage},${r1csSize},${wasmSize},${jsDirSize},${cppDirSize}`;
             fs.appendFileSync('results/circom_loop_comparison_results.csv', resultLine + '\n');
         }
         
     } catch (error) {
         console.log("  ❌ Compilation failed");
-        const resultLine = `${circuitName},${description},FAILED,ERROR,ERROR,ERROR,ERROR,ERROR`;
+        
+        // Extract error message from stderr
+        let errorMessage = "Compilation failed";
+        if (error.stderr) {
+            errorMessage = error.stderr.toString().trim();
+        } else if (error.stdout) {
+            errorMessage = error.stdout.toString().trim();
+        } else if (error.message) {
+            errorMessage = error.message;
+        }
+        
+        // Try to get more specific error information by running circom with verbose output
+        try {
+            const verboseResult = execSync(`circom ${circuitName}.circom --r1cs --wasm --sym 2>&1`, { 
+                encoding: 'utf8',
+                stdio: 'pipe'
+            });
+            // If this succeeds, the error was elsewhere; if it fails, we get the actual error
+        } catch (verboseError) {
+            if (verboseError.stderr) {
+                errorMessage = verboseError.stderr.toString().trim();
+            } else if (verboseError.stdout) {
+                errorMessage = verboseError.stdout.toString().trim();
+            }
+        }
+        
+        // Clean up error message for CSV (remove newlines, quotes, and ANSI color codes)
+        errorMessage = errorMessage
+            .replace(/\n/g, '; ')
+            .replace(/"/g, '""')
+            .replace(/\x1b\[[0-9;]*m/g, '') // Remove ANSI color codes
+            .replace(/\u001b\[[0-9;]*m/g, ''); // Remove alternative ANSI codes
+        
+        // Record error details for academic paper analysis - ensure 9 columns to match header
+        const resultLine = `${circuitName},${description},0.000,COMPILATION_FAILED,${errorMessage},N/A,N/A,N/A,N/A`;
         fs.appendFileSync('results/circom_loop_comparison_results.csv', resultLine + '\n');
+        
+        console.log(`  📝 Error recorded: ${errorMessage.substring(0, 100)}${errorMessage.length > 100 ? '...' : ''}`);
     }
     
     console.log("");
@@ -139,21 +197,21 @@ fs.writeFileSync('results/circom_loop_comparison_results.csv', header + '\n');
 async function main() {
     try {
         // Test for loop approach
-        await measureCircuit("for_loop_approach", "for_loop_output", "For Loop Approach");
+        await measureCircuit("for_loop_approach", "output/for_loop_output", "For Loop Approach");
         
         // Test while loop approach
-        await measureCircuit("while_loop_approach", "while_loop_output", "While Loop Approach");
+        await measureCircuit("while_loop_approach", "output/while_loop_output", "While Loop Approach");
         
         console.log("=================================");
         console.log("📊 Circom Loop Comparison Complete!");
         console.log("");
         console.log("📁 Results saved to: results/circom_loop_comparison_results.csv");
-        console.log("📁 For loop output: for_loop_output/");
-        console.log("📁 While loop output: while_loop_output/");
+        console.log("📁 For loop output: output/for_loop_output/");
+        console.log("📁 While loop output: output/while_loop_output/");
         console.log("");
         console.log("💡 Key Findings:");
         console.log("   • For loop approach uses Circom's built-in for loop");
-        console.log("   • While loop approach uses component-based iteration");
+        console.log("   • While loop approach uses native while loop syntax with vars");
         console.log("   • Both implement same array summation logic");
         console.log("   • Constraint counts and file sizes recorded for comparison");
         

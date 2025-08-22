@@ -59,11 +59,32 @@ async function measureCircuit(circuitName, outputDir, description) {
                 });
                 console.log("  ✅ Constraint analysis successful");
                 
-                // Try to extract constraint information
-                const constraintInfo = infoResult.split('\n').filter(line => 
-                    /(constraints|gates|circuit|acir)/i.test(line)
-                ).join('; ') || "Constraint info not available";
-                console.log(`  📊 ${constraintInfo}`);
+                // Extract meaningful constraint information from the table
+                const lines = infoResult.split('\n');
+                let constraintInfo = "No constraint data found";
+                
+                // Look for the data row (contains actual numbers, not headers)
+                for (const line of lines) {
+                    // Skip header lines and empty lines
+                    if (line.includes('|') && !line.includes('Package') && !line.includes('---') && line.trim()) {
+                        // Extract the data from the pipe-separated values
+                        const parts = line.split('|').map(part => part.trim()).filter(part => part);
+                        if (parts.length >= 5) {
+                            const packageName = parts[0];
+                            const functionName = parts[1];
+                            const expressionWidth = parts[2];
+                            const acirOpcodeCount = parts[3];
+                            const brilligOpcodeCount = parts[4];
+                            
+                            // Create meaningful constraint summary
+                            constraintInfo = `ACIR:${acirOpcodeCount} Brillig:${brilligOpcodeCount} Width:${expressionWidth}`;
+                            console.log(`  📊 Package: ${packageName}, Function: ${functionName}`);
+                            console.log(`  📊 ACIR Opcodes: ${acirOpcodeCount}, Brillig Opcodes: ${brilligOpcodeCount}`);
+                            console.log(`  📊 Expression Width: ${expressionWidth}`);
+                            break;
+                        }
+                    }
+                }
                 
                 // Compile to artifacts for file size analysis
                 try {

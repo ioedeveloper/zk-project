@@ -68,8 +68,4 @@ template Selector() {
     out <== temp1 + temp2;
 }
 
-// ============================================================================
-// MAIN COMPONENT FOR TESTING
-// ============================================================================
-
 component main { public [a, b, condition] } = ComponentConditionalControlFlow();

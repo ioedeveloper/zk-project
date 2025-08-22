@@ -1,0 +1,3 @@
+Circuit,Description,CompileTime,Constraints,Info,R1CS_Size,WASM_Size,JS_Dir_Size,C++_Dir_Size
+arithmetic_approach,Arithmetic Constraints Approach,FAILED,ERROR,ERROR,ERROR,ERROR,ERROR
+component_approach,Component-Based Approach,FAILED,ERROR,ERROR,ERROR,ERROR,ERROR

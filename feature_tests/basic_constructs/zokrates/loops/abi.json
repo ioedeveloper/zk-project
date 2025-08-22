@@ -1,16 +1,6 @@
 {
-  "inputs": [
-    {
-      "name": "arr",
-      "public": false,
-      "type": "array",
-      "components": {
-        "size": 5,
-        "type": "field"
-      }
-    }
-  ],
+  "inputs": [],
   "output": {
-    "type": "field"
+    "type": "u32"
   }
 }

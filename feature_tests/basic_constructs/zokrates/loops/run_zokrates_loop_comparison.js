@@ -6,14 +6,14 @@ const { execSync } = require('child_process');
 
 console.log("🔍 ZoKrates Loop Comparison Study");
 console.log("===================================");
-console.log("Comparing For Loop vs While Loop Approaches");
+console.log("Comparing Native For Loop vs Native While Loop Approaches");
 console.log("");
 
 // Set PATH to include ZoKrates
 process.env.PATH = `${process.env.PATH}:/Users/ioedeveloper/.zokrates/bin`;
 
-// Create output directories
-const dirs = ['for_loop_output', 'while_loop_output', 'results'];
+// Create output and results directories
+const dirs = ['output', 'output/for_loop_output', 'output/while_loop_output', 'results'];
 dirs.forEach(dir => {
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
@@ -21,7 +21,7 @@ dirs.forEach(dir => {
 });
 
 // Function to measure compilation metrics
-async function measureCircuit(circuitName, outputDir, description) {
+async function measureCircuit(circuitName, description) {
     console.log(`=== Testing ${description} ===`);
     console.log(`Circuit: ${circuitName}`);
     
@@ -44,10 +44,10 @@ async function measureCircuit(circuitName, outputDir, description) {
         // Get file sizes
         console.log("  📁 Measuring file sizes...");
         let circuitSize = "N/A";
-        let jsDirSize = "N/A";
-        let cppDirSize = "N/A";
         
-        // Check for generated files
+        // Check for generated files and analyze constraints
+        let constraintInfo = "No constraint data available";
+        
         if (fs.existsSync("out")) {
             const stats = fs.statSync("out");
             circuitSize = formatFileSize(stats.size);
@@ -56,27 +56,141 @@ async function measureCircuit(circuitName, outputDir, description) {
         
         if (fs.existsSync("out.r1cs")) {
             const stats = fs.statSync("out.r1cs");
-            console.log(`  R1CS file size: ${formatFileSize(stats.size)}`);
+            const r1csSize = formatFileSize(stats.size);
+            console.log(`  R1CS file size: ${r1csSize}`);
+            
+            // Extract constraint information from R1CS file using ZoKrates tools
+            try {
+                // Use zokrates inspect to get detailed constraint information
+                const inspectResult = execSync(`zokrates inspect -i out`, { 
+                    encoding: 'utf8',
+                    stdio: 'pipe',
+                    stderr: 'pipe'
+                });
+                
+                console.log("  📊 ZoKrates inspect output:");
+                console.log(inspectResult);
+                
+                // Parse the inspect output for constraint information
+                const lines = inspectResult.split('\n');
+                let constraintCount = null;
+                let variableCount = null;
+                
+                for (const line of lines) {
+                    // Look for constraint count (ZoKrates format: "constraint_count: X")
+                    if (line.includes('constraint_count:')) {
+                        const constraintMatch = line.match(/constraint_count:\s*(\d+)/);
+                        if (constraintMatch) {
+                            constraintCount = constraintMatch[1];
+                        }
+                    }
+                    
+                    // Look for variable count (if available)
+                    if (line.includes('variables:')) {
+                        const variableMatch = line.match(/variables:\s*(\d+)/);
+                        if (variableMatch) {
+                            variableCount = variableMatch[1];
+                        }
+                    }
+                }
+                
+                if (constraintCount) {
+                    constraintInfo = `Constraints:${constraintCount}`;
+                    if (variableCount) {
+                        constraintInfo += ` Variables:${variableCount}`;
+                    }
+                    constraintInfo += ` R1CS:${r1csSize}`;
+                    
+                    console.log(`  📊 Constraints: ${constraintCount}`);
+                    if (variableCount) {
+                        console.log(`  📊 Variables: ${variableCount}`);
+                    }
+                    console.log(`  📊 R1CS Size: ${r1csSize}`);
+                } else {
+                    // If we can't parse constraints, still show R1CS info
+                    constraintInfo = `R1CS:${r1csSize} (constraints not parsed)`;
+                    console.log(`  📊 R1CS Size: ${r1csSize}`);
+                    console.log(`  ⚠️ Could not parse constraint count from inspect output`);
+                }
+                
+            } catch (inspectError) {
+                console.log(`  ❌ ZoKrates inspect failed: ${inspectError.message}`);
+                constraintInfo = `R1CS:${r1csSize} (inspect failed)`;
+                console.log(`  📊 R1CS Size: ${r1csSize}`);
+            }
         }
         
-        // Check for generated directories
+        // Copy generated files to output directory
+        console.log("  📁 Copying files to output directory...");
+        const outputDir = `output/${circuitName}_output`;
+        if (!fs.existsSync(outputDir)) {
+            fs.mkdirSync(outputDir, { recursive: true });
+        }
+        
+        // Copy R1CS file
+        if (fs.existsSync("out.r1cs")) {
+            fs.copyFileSync("out.r1cs", `${outputDir}/out.r1cs`);
+        }
+        
+        // Copy circuit file
+        if (fs.existsSync("out")) {
+            fs.copyFileSync("out", `${outputDir}/out`);
+        }
+        
+        // Copy JS directory if it exists
         if (fs.existsSync("out_js")) {
-            jsDirSize = getDirectorySize("out_js");
-            console.log(`  JS directory size: ${jsDirSize}`);
+            execSync(`cp -r out_js ${outputDir}/`);
         }
         
+        // Copy C++ directory if it exists
         if (fs.existsSync("out_cpp")) {
-            cppDirSize = getDirectorySize("out_cpp");
-            console.log(`  C++ directory size: ${cppDirSize}`);
+            execSync(`cp -r out_cpp ${outputDir}/`);
         }
+        
+        console.log(`  ✅ Files copied to ${outputDir}/`);
+        
+        // Clean up temporary files from current directory
+        console.log("  🧹 Cleaning up temporary files...");
+        if (fs.existsSync("out.r1cs")) {
+            fs.unlinkSync("out.r1cs");
+        }
+        if (fs.existsSync("out")) {
+            fs.unlinkSync("out");
+        }
+        if (fs.existsSync("out_js")) {
+            execSync(`rm -rf out_js`);
+        }
+        if (fs.existsSync("out_cpp")) {
+            execSync(`rm -rf out_cpp`);
+        }
+        console.log("  ✅ Temporary files cleaned up");
         
         // Record results
-        const resultLine = `${circuitName},${description},${compileTime.toFixed(3)},SUCCESS,${circuitSize},${jsDirSize},${cppDirSize}`;
+        const resultLine = `${circuitName},${description},${compileTime.toFixed(3)},SUCCESS,${constraintInfo},${circuitSize}`;
         fs.appendFileSync('results/zokrates_loop_comparison_results.csv', resultLine + '\n');
         
     } catch (error) {
         console.log("  ❌ Compilation failed");
-        const resultLine = `${circuitName},${description},FAILED,ERROR,ERROR,ERROR,ERROR`;
+        
+        // Try to get detailed error message from ZoKrates
+        let errorMessage = "Compilation failed";
+        try {
+            const errorResult = execSync(`zokrates compile -i ${circuitName}.zok`, { 
+                encoding: 'utf8',
+                stdio: 'pipe',
+                stderr: 'pipe',
+                env: { ...process.env, PATH: process.env.PATH }
+            });
+        } catch (detailedError) {
+            if (detailedError.stderr) {
+                errorMessage = detailedError.stderr.replace(/\n/g, ' ').replace(/,/g, ';').trim();
+            } else if (detailedError.stdout) {
+                errorMessage = detailedError.stdout.replace(/\n/g, ' ').replace(/,/g, ';').trim();
+            }
+        }
+        
+        console.log(`  📝 Error details: ${errorMessage}`);
+        const resultLine = `${circuitName},${description},0.000,FAILED,"${errorMessage}",ERROR`;
         fs.appendFileSync('results/zokrates_loop_comparison_results.csv', resultLine + '\n');
     }
     
@@ -103,30 +217,24 @@ function getDirectorySize(dirPath) {
 }
 
 // Initialize results file
-const header = "Circuit,Description,CompileTime,Status,Circuit_Size,JS_Dir_Size,C++_Dir_Size";
+const header = "Circuit,Description,CompileTime,Status,ConstraintInfo,Circuit_Size";
 fs.writeFileSync('results/zokrates_loop_comparison_results.csv', header + '\n');
 
 // Main execution
 async function main() {
     try {
-        // Test for loop approach
-        await measureCircuit("for_loop_approach", "for_loop_output", "For Loop Approach");
+        // Test native for loop approach
+        await measureCircuit("for_loop_approach", "Native For Loop Approach");
         
-        // Test while loop approach
-        await measureCircuit("while_loop_approach", "while_loop_output", "While Loop Approach");
+        // Test native while loop approach
+        await measureCircuit("while_loop_approach", "Native While Loop Approach");
         
         console.log("===================================");
         console.log("📊 ZoKrates Loop Comparison Complete!");
         console.log("");
         console.log("📁 Results saved to: results/zokrates_loop_comparison_results.csv");
-        console.log("📁 For loop output: for_loop_output/");
-        console.log("📁 While loop output: while_loop_output/");
-        console.log("");
-        console.log("💡 Key Findings:");
-        console.log("   • For loop approach uses ZoKrates' built-in for loop");
-        console.log("   • While loop approach uses iterative constraints");
-        console.log("   • Both implement same array summation logic");
-        console.log("   • Compilation metrics recorded for comparison");
+        console.log("📁 Native for loop output: output/for_loop_approach_output/");
+        console.log("📁 Native while loop output: output/while_loop_approach_output/");
         
     } catch (error) {
         console.error("❌ Error during execution:", error.message);

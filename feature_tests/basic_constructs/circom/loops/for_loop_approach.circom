@@ -23,8 +23,4 @@ template ForLoopApproach() {
     sum <== temp_sum;
 }
 
-// ============================================================================
-// MAIN COMPONENT FOR TESTING
-// ============================================================================
-
 component main { public [arr] } = ForLoopApproach();

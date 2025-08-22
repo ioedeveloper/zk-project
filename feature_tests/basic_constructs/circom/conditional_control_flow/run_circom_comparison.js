@@ -7,11 +7,11 @@ const { promisify } = require('util');
 
 console.log("🔍 Circom Conditional Control Flow Comparison Study");
 console.log("====================================================");
-console.log("Comparing Arithmetic vs Component-Based Approaches");
+console.log("Comparing Arithmetic vs Component-Based vs Native If-Else Approaches");
 console.log("");
 
 // Create output directories
-const dirs = ['arithmetic_output', 'component_output', 'results'];
+const dirs = ['output/arithmetic_output', 'output/component_output', 'results'];
 dirs.forEach(dir => {
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
@@ -39,9 +39,10 @@ async function measureCircuit(circuitName, outputDir, description) {
             outputDir
         ];
         
-        execSync(`circom ${circomArgs.join(' ')}`, { 
+        const result = execSync(`circom ${circomArgs.join(' ')}`, { 
             stdio: 'pipe',
-            stderr: 'pipe'
+            stderr: 'pipe',
+            encoding: 'utf8'
         });
         
         const endTime = process.hrtime.bigint();
@@ -51,7 +52,7 @@ async function measureCircuit(circuitName, outputDir, description) {
         // Get constraint count and other metrics
         console.log("  📊 Analyzing constraints...");
         try {
-            const constraintInfo = execSync(`circom ${circuitName}.circom --c`, { 
+            const constraintInfo = execSync(`circom ${circuitName}.circom --c --output ${outputDir}`, { 
                 encoding: 'utf8',
                 stdio: 'pipe'
             });
@@ -60,6 +61,11 @@ async function measureCircuit(circuitName, outputDir, description) {
                 /(Constraints|Signals|Private|Public|Outputs|template instances|wires|labels)/.test(line)
             );
             console.log(`  ${constraintLines.join('\n  ')}`);
+            
+            // Clean up constraint lines for CSV (remove ANSI color codes)
+            const cleanConstraintLines = constraintLines.map(line => 
+                line.replace(/\x1b\[[0-9;]*m/g, '').replace(/\u001b\[[0-9;]*m/g, '')
+            );
             
             // Get file sizes
             console.log("  📁 Measuring file sizes...");
@@ -94,20 +100,72 @@ async function measureCircuit(circuitName, outputDir, description) {
                 console.log(`  C++ directory size: ${cppDirSize}`);
             }
             
-            // Record results
-            const resultLine = `${circuitName},${description},${compileTime.toFixed(3)},${constraintLines.join(';')},${r1csSize},${wasmSize},${jsDirSize},${cppDirSize}`;
+            // Record results - ensure 9 columns to match header
+            const resultLine = `${circuitName},${description},${compileTime.toFixed(3)},${cleanConstraintLines.join(';')},,${r1csSize},${wasmSize},${jsDirSize},${cppDirSize}`;
             fs.appendFileSync('results/circom_comparison_results.csv', resultLine + '\n');
             
         } catch (error) {
             console.log("  ⚠️ Constraint analysis failed");
-            const resultLine = `${circuitName},${description},${compileTime.toFixed(3)},ANALYSIS_FAILED,${r1csSize},${wasmSize},${jsDirSize},${cppDirSize}`;
+            
+            // Extract error message for constraint analysis
+            let errorMessage = "Constraint analysis failed";
+            if (error.stderr) {
+                errorMessage = error.stderr.toString().trim();
+            } else if (error.message) {
+                errorMessage = error.message;
+            }
+            
+            // Clean up error message for CSV (remove newlines, quotes, and ANSI color codes)
+            errorMessage = errorMessage
+                .replace(/\n/g, '; ')
+                .replace(/"/g, '""')
+                .replace(/\x1b\[[0-9;]*m/g, '') // Remove ANSI color codes
+                .replace(/\u001b\[[0-9;]*m/g, ''); // Remove alternative ANSI codes
+            
+            const resultLine = `${circuitName},${description},${compileTime.toFixed(3)},ANALYSIS_FAILED,${errorMessage},${r1csSize},${wasmSize},${jsDirSize},${cppDirSize}`;
             fs.appendFileSync('results/circom_comparison_results.csv', resultLine + '\n');
         }
         
     } catch (error) {
         console.log("  ❌ Compilation failed");
-        const resultLine = `${circuitName},${description},FAILED,ERROR,ERROR,ERROR,ERROR,ERROR`;
+        
+        // Extract error message from stderr
+        let errorMessage = "Compilation failed";
+        if (error.stderr) {
+            errorMessage = error.stderr.toString().trim();
+        } else if (error.stdout) {
+            errorMessage = error.stdout.toString().trim();
+        } else if (error.message) {
+            errorMessage = error.message;
+        }
+        
+        // Try to get more specific error information by running circom with verbose output
+        try {
+            const verboseResult = execSync(`circom ${circuitName}.circom --r1cs --wasm --sym 2>&1`, { 
+                encoding: 'utf8',
+                stdio: 'pipe'
+            });
+            // If this succeeds, the error was elsewhere; if it fails, we get the actual error
+        } catch (verboseError) {
+            if (verboseError.stderr) {
+                errorMessage = verboseError.stderr.toString().trim();
+            } else if (verboseError.stdout) {
+                errorMessage = verboseError.stdout.toString().trim();
+            }
+        }
+        
+        // Clean up error message for CSV (remove newlines, quotes, and ANSI color codes)
+        errorMessage = errorMessage
+            .replace(/\n/g, '; ')
+            .replace(/"/g, '""')
+            .replace(/\x1b\[[0-9;]*m/g, '') // Remove ANSI color codes
+            .replace(/\u001b\[[0-9;]*m/g, ''); // Remove alternative ANSI codes
+        
+        // Record error details for academic paper analysis - ensure 9 columns to match header
+        const resultLine = `${circuitName},${description},0.000,COMPILATION_FAILED,${errorMessage},N/A,N/A,N/A,N/A`;
         fs.appendFileSync('results/circom_comparison_results.csv', resultLine + '\n');
+        
+        console.log(`  📝 Error recorded: ${errorMessage.substring(0, 100)}${errorMessage.length > 100 ? '...' : ''}`);
     }
     
     console.log("");
@@ -140,24 +198,25 @@ fs.writeFileSync('results/circom_comparison_results.csv', header + '\n');
 async function main() {
     try {
         // Test arithmetic approach
-        await measureCircuit("arithmetic_approach", "arithmetic_output", "Arithmetic Constraints Approach");
+        await measureCircuit("arithmetic_approach", "output/arithmetic_output", "Arithmetic Constraints Approach");
         
         // Test component approach
-        await measureCircuit("component_approach", "component_output", "Component-Based Approach");
+        await measureCircuit("component_approach", "output/component_output", "Component-Based Approach");
+
+        // Test native if-else approach
+        await measureCircuit("native_if_else_attempt", "output/native_if_else_attempt", "Native If-Else Attempt");
+        
+        // Test native if-else with vars approach
+        await measureCircuit("native_if_else_vars", "output/native_if_else_vars", "Native If-Else With Vars");
         
         console.log("====================================================");
         console.log("📊 Circom Comparison Complete!");
         console.log("");
         console.log("📁 Results saved to: results/circom_comparison_results.csv");
-        console.log("📁 Arithmetic output: arithmetic_output/");
-        console.log("📁 Component output: component_output/");
-        console.log("");
-        console.log("💡 Key Findings:");
-        console.log("   • Arithmetic approach uses explicit constraints");
-        console.log("   • Component approach uses modular design");
-        console.log("   • Both generate same mathematical logic");
-        console.log("   • Constraint counts and file sizes recorded for comparison");
-        
+        console.log("📁 Arithmetic output: output/arithmetic_output/");
+        console.log("📁 Component output: output/component_output/");
+        console.log("📁 Native If-Else output: output/native_if_else_attempt/");
+        console.log("📁 Native If-Else Vars output: output/native_if_else_vars/");
     } catch (error) {
         console.error("❌ Error during execution:", error.message);
         process.exit(1);

@@ -15,10 +15,6 @@ fn native_if_else_conditional(a: Field, b: Field, condition: Field) -> Field {
     }
 }
 
-// ============================================================================
-// MAIN FUNCTION FOR TESTING
-// ============================================================================
-
 fn main(a: Field, b: Field, condition: Field) -> pub Field {
     native_if_else_conditional(a, b, condition)
 }

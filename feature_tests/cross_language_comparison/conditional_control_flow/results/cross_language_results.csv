@@ -1,4 +1,0 @@
-Language,Approach,CompileTime,Status,ConstraintInfo,File_Size
-circom,Arithmetic Constraints,FAILED,ERROR,ERROR
-noir,Native If-Else,FAILED,ERROR,ERROR
-zokrates,Arithmetic Constraints,0.012,Number of constraints: 3,1.37 KB

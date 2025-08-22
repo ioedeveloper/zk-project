@@ -19,17 +19,11 @@ template ArithmeticConditionalControlFlow() {
     signal temp1;
     signal temp2;
     
-    // temp1 = condition * (a + b)     // if condition == 1
-    // temp2 = (1 - condition) * (a - b) // if condition == 0
     temp1 <== condition * (a + b);
     temp2 <== (1 - condition) * (a - b);
     
     // Output is the sum of both paths
     out <== temp1 + temp2;
 }
-
-// ============================================================================
-// MAIN COMPONENT FOR TESTING
-// ============================================================================
 
 component main { public [a, b, condition] } = ArithmeticConditionalControlFlow();
