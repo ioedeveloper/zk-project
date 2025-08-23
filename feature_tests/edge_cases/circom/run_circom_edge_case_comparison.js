@@ -4,13 +4,13 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-console.log("🔍 Circom Edge Case Comparison Study");
-console.log("=====================================");
-console.log("Comparing Edge Case Handling Approaches");
+console.log("🔍 Circom Field Overflow Edge Case Test");
+console.log("======================================");
+console.log("Testing Field Overflow Handling");
 console.log("");
 
-// Create output directories
-const dirs = ['overflow_output', 'recursive_output', 'constraint_output', 'results'];
+// Create output and results directories
+const dirs = ['output', 'output/field_overflow_output', 'output/loop_constraint_infinity_output', 'results'];
 dirs.forEach(dir => {
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
@@ -50,15 +50,20 @@ async function measureCircuit(circuitName, outputDir, description) {
         // Get constraint count and other metrics
         console.log("  📊 Analyzing constraints...");
         try {
-            const constraintInfo = execSync(`circom ${circuitName}.circom --c`, { 
+            const constraintInfo = execSync(`circom ${circuitName}.circom --r1cs --inspect --output ${outputDir}`, { 
                 encoding: 'utf8',
                 stdio: 'pipe'
             });
             
             const constraintLines = constraintInfo.split('\n').filter(line => 
-                /(Constraints|Signals|Private|Public|Outputs|template instances|wires|labels)/.test(line)
+                /(non-linear constraints|linear constraints|public inputs|public outputs|wires|labels)/.test(line)
             );
             console.log(`  ${constraintLines.join('\n  ')}`);
+            
+            // Clean constraint info for CSV (remove ANSI codes)
+            const cleanConstraintLines = constraintLines.map(line => 
+                line.replace(/\x1b\[[0-9;]*m/g, '').replace(/\u001b\[[0-9;]*m/g, '')
+            );
             
             // Get file sizes
             console.log("  📁 Measuring file sizes...");
@@ -93,8 +98,10 @@ async function measureCircuit(circuitName, outputDir, description) {
                 console.log(`  C++ directory size: ${cppDirSize}`);
             }
             
+            console.log(`  ✅ Files generated in ${outputDir}/`);
+            
             // Record results
-            const resultLine = `${circuitName},${description},${compileTime.toFixed(3)},${constraintLines.join(';')},${r1csSize},${wasmSize},${jsDirSize},${cppDirSize}`;
+            const resultLine = `${circuitName},${description},${compileTime.toFixed(3)},${cleanConstraintLines.join(';')},${r1csSize},${wasmSize},${jsDirSize},${cppDirSize}`;
             fs.appendFileSync('results/circom_edge_case_results.csv', resultLine + '\n');
             
         } catch (error) {
@@ -105,7 +112,38 @@ async function measureCircuit(circuitName, outputDir, description) {
         
     } catch (error) {
         console.log("  ❌ Compilation failed");
-        const resultLine = `${circuitName},${description},FAILED,ERROR,ERROR,ERROR,ERROR,ERROR`;
+        
+        // Try to get more detailed error information
+        let errorDetails = "COMPILATION_FAILED";
+        try {
+            // Run circom with verbose output to capture error details
+            const errorOutput = execSync(`circom ${circuitName}.circom --r1cs --wasm --sym --c --output ${outputDir} 2>&1`, { 
+                encoding: 'utf8',
+                stdio: 'pipe'
+            });
+        } catch (verboseError) {
+            // Extract error message from stderr or stdout
+            if (verboseError.stderr) {
+                errorDetails = verboseError.stderr.toString()
+                    .replace(/\x1b\[[0-9;]*m/g, '') // Remove ANSI color codes
+                    .replace(/\u001b\[[0-9;]*m/g, '') // Remove ANSI color codes (alternative)
+                    .replace(/\n/g, '; ')
+                    .replace(/\r/g, '')
+                    .substring(0, 200);
+            } else if (verboseError.stdout) {
+                errorDetails = verboseError.stdout.toString()
+                    .replace(/\x1b\[[0-9;]*m/g, '') // Remove ANSI color codes
+                    .replace(/\u001b\[[0-9;]*m/g, '') // Remove ANSI color codes (alternative)
+                    .replace(/\n/g, '; ')
+                    .replace(/\r/g, '')
+                    .substring(0, 200);
+            } else {
+                errorDetails = verboseError.message.substring(0, 200);
+            }
+        }
+        
+        console.log(`  📝 Error details: ${errorDetails}`);
+        const resultLine = `${circuitName},${description},FAILED,${errorDetails},ERROR,ERROR,ERROR,ERROR`;
         fs.appendFileSync('results/circom_edge_case_results.csv', resultLine + '\n');
     }
     
@@ -138,28 +176,23 @@ fs.writeFileSync('results/circom_edge_case_results.csv', header + '\n');
 // Main execution
 async function main() {
     try {
-        // Test overflow handling approach
-        await measureCircuit("overflow_handling", "overflow_output", "Overflow Handling Edge Cases");
+                // Test field overflow approach
+        await measureCircuit("field_overflow", "output/field_overflow_output", "Field Overflow Edge Case");
         
-        // Test recursive components approach
-        await measureCircuit("recursive_components", "recursive_output", "Recursive Components Edge Cases");
+        // Test loop constraint infinity approach
+        await measureCircuit("loop_constraint_infinity", "output/loop_constraint_infinity_output", "Loop Constraint Infinity Edge Case");
         
-        // Test constraint complexity approach
-        await measureCircuit("constraint_complexity", "constraint_output", "Constraint Complexity Edge Cases");
-        
-        console.log("=====================================");
-        console.log("📊 Circom Edge Case Comparison Complete!");
+        console.log("======================================");
+        console.log("📊 Circom Field Overflow Test Complete!");
         console.log("");
         console.log("📁 Results saved to: results/circom_edge_case_results.csv");
-        console.log("📁 Overflow output: overflow_output/");
-        console.log("📁 Recursive output: recursive_output/");
-        console.log("📁 Constraint output: constraint_output/");
+        console.log("📁 Field overflow output: output/field_overflow_output/");
+        console.log("📁 Loop constraint infinity output: output/loop_constraint_infinity_output/");
         console.log("");
         console.log("💡 Key Findings:");
-        console.log("   • Overflow handling tests field arithmetic edge cases");
-        console.log("   • Recursive components test deep nesting and circular dependency prevention");
-        console.log("   • Constraint complexity tests high-degree polynomial constraints");
-        console.log("   • All edge cases implement challenging scenarios for constraint generation");
+        console.log("   • Field overflow tests bn128 curve prime field boundary conditions");
+        console.log("   • Loop constraint infinity tests loop-based constraint generation near field limits");
+        console.log("   • Tests accumulation operations that could overflow in loops");
         console.log("   • Constraint counts and file sizes recorded for comparison");
         
     } catch (error) {

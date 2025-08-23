@@ -7,13 +7,14 @@ const { execSync } = require('child_process');
 console.log("🔍 ZoKrates Edge Case Comparison Study");
 console.log("=======================================");
 console.log("Comparing Edge Case Handling Approaches");
+console.log("Testing: Field Overflow, Loop Constraint Infinity, Division by Zero");
 console.log("");
 
 // Set PATH to include ZoKrates
 process.env.PATH = `${process.env.PATH}:/Users/ioedeveloper/.zokrates/bin`;
 
 // Create output and results directories
-const dirs = ['output', 'output/overflow_output', 'output/recursive_output', 'output/constraint_output', 'results'];
+const dirs = ['output', 'output/field_overflow_output', 'output/loop_constraint_infinity_output', 'output/division_by_zero_output', 'results'];
 dirs.forEach(dir => {
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
@@ -21,7 +22,7 @@ dirs.forEach(dir => {
 });
 
 // Function to measure compilation metrics
-async function measureCircuit(circuitName, outputDir, description) {
+async function measureCircuit(circuitName, description) {
     console.log(`=== Testing ${description} ===`);
     console.log(`Circuit: ${circuitName}`);
     
@@ -129,12 +130,50 @@ async function measureCircuit(circuitName, outputDir, description) {
         
         console.log(`  ✅ Files copied to ${outputDir}/`);
         
+        // Clean up temporary files
+        try {
+            if (fs.existsSync("out.r1cs")) fs.unlinkSync("out.r1cs");
+            if (fs.existsSync("out")) fs.unlinkSync("out");
+            if (fs.existsSync("out_js")) execSync(`rm -rf out_js`);
+            if (fs.existsSync("out_cpp")) execSync(`rm -rf out_cpp`);
+            console.log("  🧹 Temporary files cleaned up");
+        } catch (cleanupError) {
+            console.log("  ⚠️ Could not clean up all temporary files");
+        }
+        
         // Record results
         const resultLine = `${circuitName},${description},${compileTime.toFixed(3)},SUCCESS,${constraintInfo},${circuitSize}`;
         fs.appendFileSync('results/zokrates_edge_case_results.csv', resultLine + '\n');
         
     } catch (error) {
         console.log("  ❌ Compilation failed");
+        
+        // Even if compilation fails, try to copy any existing files to output directory
+        try {
+            const outputDir = `output/${circuitName}_output`;
+            if (!fs.existsSync(outputDir)) {
+                fs.mkdirSync(outputDir, { recursive: true });
+            }
+            
+            // Copy any existing files that might have been generated before failure
+            if (fs.existsSync("out.r1cs")) {
+                fs.copyFileSync("out.r1cs", `${outputDir}/out.r1cs`);
+            }
+            if (fs.existsSync("out")) {
+                fs.copyFileSync("out", `${outputDir}/out`);
+            }
+            if (fs.existsSync("out_js")) {
+                execSync(`cp -r out_js ${outputDir}/`);
+            }
+            if (fs.existsSync("out_cpp")) {
+                execSync(`cp -r out_cpp ${outputDir}/`);
+            }
+            
+            console.log(`  📁 Any existing files copied to ${outputDir}/`);
+        } catch (copyError) {
+            console.log("  ⚠️ Could not copy files to output directory");
+        }
+        
         const resultLine = `${circuitName},${description},FAILED,ERROR,ERROR,ERROR`;
         fs.appendFileSync('results/zokrates_edge_case_results.csv', resultLine + '\n');
     }
@@ -168,29 +207,22 @@ fs.writeFileSync('results/zokrates_edge_case_results.csv', header + '\n');
 // Main execution
 async function main() {
     try {
-        // Test overflow handling approach
-        await measureCircuit("overflow_handling", "overflow_output", "Overflow Handling Edge Cases");
+        // Test field overflow edge case
+        await measureCircuit("field_overflow", "Field Overflow Edge Cases");
         
-        // Test recursive functions approach
-        await measureCircuit("recursive_functions", "recursive_output", "Recursive Functions Edge Cases");
+        // Test loop constraint infinity edge case
+        await measureCircuit("loop_constraint_infinity", "Loop Constraint Infinity Edge Cases");
         
-        // Test constraint complexity approach
-        await measureCircuit("constraint_complexity", "constraint_output", "Constraint Complexity Edge Cases");
+        // Test division by zero edge case
+        await measureCircuit("division_by_zero", "Division by Zero Edge Cases");
         
         console.log("=======================================");
         console.log("📊 ZoKrates Edge Case Comparison Complete!");
         console.log("");
         console.log("📁 Results saved to: results/zokrates_edge_case_results.csv");
-        console.log("📁 Overflow output: output/overflow_handling_output/");
-        console.log("📁 Recursive output: output/recursive_functions_output/");
-        console.log("📁 Constraint output: output/constraint_complexity_output/");
-        console.log("");
-        console.log("💡 Key Findings:");
-        console.log("   • Overflow handling tests field arithmetic edge cases");
-        console.log("   • Recursive functions test deep nesting and stack management");
-        console.log("   • Constraint complexity tests high-degree polynomial constraints");
-        console.log("   • All edge cases implement challenging scenarios for constraint generation");
-        console.log("   • Compilation metrics recorded for comparison");
+        console.log("📁 Field overflow output: output/field_overflow_output/");
+        console.log("📁 Loop constraint infinity output: output/loop_constraint_infinity_output/");
+        console.log("📁 Division by zero output: output/division_by_zero_output/");
         
     } catch (error) {
         console.error("❌ Error during execution:", error.message);

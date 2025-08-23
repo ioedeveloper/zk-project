@@ -1,4 +1,4 @@
-Circuit,Description,CompileTime,Status,Circuit_Size,JS_Dir_Size,C++_Dir_Size
-overflow_handling,Overflow Handling Edge Cases,0.032,SUCCESS,2.05 KB,N/A,N/A
-recursive_functions,Recursive Functions Edge Cases,0.031,SUCCESS,680 B,N/A,N/A
-constraint_complexity,Constraint Complexity Edge Cases,0.012,SUCCESS,3.65 KB,N/A,N/A
+Circuit,Description,CompileTime,Status,ConstraintInfo,Circuit_Size
+field_overflow,Field Overflow Edge Cases,0.014,SUCCESS,Est_Constraints:3 R1CS:336 B,676 B
+loop_constraint_infinity,Loop Constraint Infinity Edge Cases,0.015,SUCCESS,Est_Constraints:4 R1CS:464 B,963 B
+division_by_zero,Division by Zero Edge Cases,FAILED,ERROR,ERROR,ERROR

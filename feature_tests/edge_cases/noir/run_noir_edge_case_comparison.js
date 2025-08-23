@@ -7,18 +7,16 @@ const { execSync } = require('child_process');
 console.log("🔍 Noir Edge Case Comparison Study");
 console.log("===================================");
 console.log("Comparing Edge Case Handling Approaches");
+console.log("Testing: Field Overflow, Loop Constraint Infinity, Division by Zero");
 console.log("");
 
 // Create output directories
-const dirs = ['overflow_output', 'recursive_output', 'constraint_output', 'results'];
-dirs.forEach(dir => {
-    if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true });
-    }
-});
+if (!fs.existsSync('results')) {
+    fs.mkdirSync('results', { recursive: true });
+}
 
 // Function to measure compilation metrics
-async function measureCircuit(circuitName, outputDir, description) {
+async function measureCircuit(circuitName, description) {
     console.log(`=== Testing ${description} ===`);
     console.log(`Circuit: ${circuitName}`);
     
@@ -202,31 +200,22 @@ fs.writeFileSync('results/noir_edge_case_results.csv', header + '\n');
 // Main execution
 async function main() {
     try {
-        // Test overflow handling approach
-        await measureCircuit("overflow_handling", "overflow_output", "Overflow Handling Edge Cases");
+        // Test field overflow edge case
+        await measureCircuit("field_overflow", "Field Overflow Edge Cases");
         
-        // Test recursive functions approach
-        await measureCircuit("recursive_functions", "recursive_output", "Recursive Functions Edge Cases");
+        // Test loop constraint infinity edge case
+        await measureCircuit("loop_constraint_infinity", "Loop Constraint Infinity Edge Cases");
         
-        // Test constraint complexity approach
-        await measureCircuit("constraint_complexity", "constraint_output", "Constraint Complexity Edge Cases");
+        // Test division by zero edge case
+        await measureCircuit("division_by_zero", "Division by Zero Edge Cases");
         
         console.log("===================================");
         console.log("📊 Noir Edge Case Comparison Complete!");
         console.log("");
         console.log("📁 Results saved to: results/noir_edge_case_results.csv");
-        console.log("📁 Overflow output: overflow_output/");
-        console.log("📁 Recursive output: recursive_output/");
-        console.log("📁 Constraint output: constraint_output/");
-        console.log("");
-        console.log("💡 Key Findings:");
-        console.log("   • Overflow handling tests field arithmetic edge cases");
-        console.log("   • Recursive functions test deep nesting and stack management");
-        console.log("   • Constraint complexity tests high-degree polynomial constraints");
-        console.log("   • All edge cases implement challenging scenarios for constraint generation");
-        console.log("   • Constraint counts retrieved using nargo info");
-        console.log("   • Compilation metrics recorded for comparison");
-        
+        console.log("📁 Field overflow output: field_overflow_output/");
+        console.log("📁 Loop constraint infinity output: loop_constraint_infinity_output/");
+        console.log("📁 Division by zero output: division_by_zero_output/");
     } catch (error) {
         console.error("❌ Error during execution:", error.message);
         process.exit(1);

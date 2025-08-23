@@ -1,0 +1,7 @@
+[package]
+name = "division_by_zero"
+type = "bin"
+authors = [""]
+edition = "2021"
+
+[dependencies]

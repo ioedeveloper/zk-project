@@ -1,4 +1,3 @@
 Circuit,Description,CompileTime,Constraints,Info,R1CS_Size,WASM_Size,JS_Dir_Size,C++_Dir_Size
-overflow_handling,Overflow Handling Edge Cases,0.048,[32mtemplate instances[0m: 3,636 B,N/A,52K,228K
-recursive_components,Recursive Components Edge Cases,0.054,[32mtemplate instances[0m: 5,300 B,N/A,56K,232K
-constraint_complexity,Constraint Complexity Edge Cases,0.048,[32mtemplate instances[0m: 2,2.28 KB,N/A,52K,224K
+field_overflow,Field Overflow Edge Case,0.041,non-linear constraints: 0;linear constraints: 1;public inputs: 2;public outputs: 1;wires: 4;labels: 9,300 B,N/A,52K,220K
+loop_constraint_infinity,Loop Constraint Infinity Edge Case,1.147,non-linear constraints: 1;linear constraints: 0;public inputs: 2;public outputs: 1;wires: 4;labels: 20006,336 B,N/A,52K,220K

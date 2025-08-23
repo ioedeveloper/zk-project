@@ -1,0 +1,10 @@
+// ============================================================================
+// SIMPLE DIVISION BY ZERO TEST IN ZOKRATES
+// ============================================================================
+// Test just division by input variable
+
+def main(private field a, private field b) -> field {
+    // Test division by input variable (could be zero)
+    field result = a / b;
+    return result;
+}

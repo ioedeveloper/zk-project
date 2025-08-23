@@ -1,4 +1,4 @@
 Circuit,Description,CompileTime,Status,ConstraintInfo,JSON_Size,Target_Dir_Size
-overflow_handling,Overflow Handling Edge Cases,0.138,SUCCESS,| Package           | Function | Expression Width     | ACIR Opcodes | Brillig Opcodes |,864 B,4.0K
-recursive_functions,Recursive Functions Edge Cases,0.188,SUCCESS,| Package             | Function | Expression Width     | ACIR Opcodes | Brillig Opcodes |,688 B,4.0K
-constraint_complexity,Constraint Complexity Edge Cases,0.138,SUCCESS,| Package               | Function         | Expression Width     | ACIR Opcodes | Brillig Opcodes |,3.66 KB,4.0K
+field_overflow,Field Overflow Edge Cases,0.214,SUCCESS,ACIR:1 Brillig:0 Width:Bounded { width: 4 },677 B,4.0K
+loop_constraint_infinity,Loop Constraint Infinity Edge Cases,0.138,COMPILE_ERROR,NO_CONSTRAINT_INFO,ERROR,ERROR
+division_by_zero,Division by Zero Edge Cases,0.137,SUCCESS,ACIR:4 Brillig:9 Width:Bounded { width: 4 },1.69 KB,4.0K

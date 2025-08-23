@@ -1,0 +1,19 @@
+// ============================================================================
+// DIVISION BY ZERO EDGE CASE TEST IN ZOKRATES
+// ============================================================================
+// This circuit tests how ZoKrates handles division by zero scenarios
+
+def main(private field a, private field b) -> field {
+    // Attempt division by zero - this should fail compilation or runtime
+    field division_result = a / b;
+    
+    // Also test with literal zero
+    field zero_division = a / 0;
+    
+    // Test with field subtraction that could result in zero
+    field potential_zero = a - a;
+    field risky_division = a / potential_zero;
+    
+    // Return the results (this will fail if division by zero is not handled)
+    return division_result + zero_division + risky_division;
+}
