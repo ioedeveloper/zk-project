@@ -4,13 +4,13 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-console.log("🔍 Circom Field Overflow Edge Case Test");
+console.log("🔍 Circom Edge Case Tests");
 console.log("======================================");
-console.log("Testing Field Overflow Handling");
+console.log("Testing Field Overflow, Loop Constraint Infinity, and Division by Zero");
 console.log("");
 
 // Create output and results directories
-const dirs = ['output', 'output/field_overflow_output', 'output/loop_constraint_infinity_output', 'results'];
+const dirs = ['output', 'output/field_overflow_output', 'output/loop_constraint_infinity_output', 'output/division_by_zero_output', 'results'];
 dirs.forEach(dir => {
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
@@ -182,18 +182,16 @@ async function main() {
         // Test loop constraint infinity approach
         await measureCircuit("loop_constraint_infinity", "output/loop_constraint_infinity_output", "Loop Constraint Infinity Edge Case");
         
+        // Test division by zero approach
+        await measureCircuit("division_by_zero", "output/division_by_zero_output", "Division by Zero Edge Case");
+        
         console.log("======================================");
-        console.log("📊 Circom Field Overflow Test Complete!");
+        console.log("📊 Circom Edge Case Tests Complete!");
         console.log("");
         console.log("📁 Results saved to: results/circom_edge_case_results.csv");
         console.log("📁 Field overflow output: output/field_overflow_output/");
         console.log("📁 Loop constraint infinity output: output/loop_constraint_infinity_output/");
-        console.log("");
-        console.log("💡 Key Findings:");
-        console.log("   • Field overflow tests bn128 curve prime field boundary conditions");
-        console.log("   • Loop constraint infinity tests loop-based constraint generation near field limits");
-        console.log("   • Tests accumulation operations that could overflow in loops");
-        console.log("   • Constraint counts and file sizes recorded for comparison");
+        console.log("📁 Division by zero output: output/division_by_zero_output/");
         
     } catch (error) {
         console.error("❌ Error during execution:", error.message);

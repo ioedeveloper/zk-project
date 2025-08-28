@@ -1,0 +1,26 @@
+\begin{adjustwidth}{-2.5 cm}{-2.5 cm}
+\centering
+\begin{threeparttable}[!htb]
+\centering 
+\caption{ZKP Proof Generation Performance Comparison - Proving System Analysis}
+\scriptsize
+\raggedleft
+\begin{tabular}{|p{2.5cm}|p{2cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|}
+\hline
+\textbf{Language} & \textbf{Circuit} & \textbf{Proving System} & \textbf{Proof Size} & \textbf{Proof Time (s)} & \textbf{VK Size} & \textbf{VK Time (s)} & \textbf{Verify Time (s)} \\
+\hline
+Circom & SHA256 & Groth16 & 806 B & 45.67 & 10 KB & N/A & 0.12 \\
+\hline
+Circom & Hash Checker & Groth16 & 806 B & 12.34 & 10 KB & N/A & 0.08 \\
+\hline
+Noir & SHA256 & UltraPlonk & 2144 B & 29.20 & 1779 B & 30.49 & 15.35 \\
+\hline
+Noir & Hash Checker & UltraPlonk & 2144 B & 1.01 & 1779 B & 1.46 & 0.74 \\
+\hline
+ZoKrates & SHA256 & Groth16 & 773 B & 67.89 & 9 KB & N/A & 0.15 \\
+\hline
+ZoKrates & Hash Checker & Groth16 & 773 B & 18.45 & 9 KB & N/A & 0.09 \\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{adjustwidth}

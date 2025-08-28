@@ -1,3 +1,4 @@
 Circuit,Description,CompileTime,Constraints,Info,R1CS_Size,WASM_Size,JS_Dir_Size,C++_Dir_Size
-field_overflow,Field Overflow Edge Case,0.041,non-linear constraints: 0;linear constraints: 1;public inputs: 2;public outputs: 1;wires: 4;labels: 9,300 B,N/A,52K,220K
-loop_constraint_infinity,Loop Constraint Infinity Edge Case,1.147,non-linear constraints: 1;linear constraints: 0;public inputs: 2;public outputs: 1;wires: 4;labels: 20006,336 B,N/A,52K,220K
+field_overflow,Field Overflow Edge Case,0.066,0 + 5,740 B,N/A,52K,220K
+loop_constraint_infinity,Loop Constraint Infinity Edge Case,1.028,19999 + 19999,4.73 MB,N/A,132K,376K
+division_by_zero,Division by Zero Edge Case,FAILED,error[T3001]: Non quadratic constraints are not allowed!;    ┌─ "division_by_zero.circom":19:5;    │; 19 │     result <== a \ (2**b);;    │     ^^^^^^^^^^^^^^^^^^^^^ found here;    │;    = call trace:,ERROR,ERROR,ERROR,ERROR

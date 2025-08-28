@@ -1,0 +1,32 @@
+{
+  "inputs": [
+    {
+      "name": "value1",
+      "public": false,
+      "type": "field"
+    },
+    {
+      "name": "value2",
+      "public": false,
+      "type": "field"
+    },
+    {
+      "name": "value3",
+      "public": false,
+      "type": "field"
+    },
+    {
+      "name": "value4",
+      "public": false,
+      "type": "field"
+    },
+    {
+      "name": "hash",
+      "public": true,
+      "type": "field"
+    }
+  ],
+  "output": {
+    "type": "field"
+  }
+}

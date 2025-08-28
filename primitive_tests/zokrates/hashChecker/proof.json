@@ -1,0 +1,28 @@
+{
+  "scheme": "g16",
+  "curve": "bn128",
+  "proof": {
+    "a": [
+      "0x1df7a07045e51dda91febeb6f3dece517b16a7ec894b327fbfbd386b3df079d8",
+      "0x17af8aa598424d20875a0ea3f4ec26f34eaf8f2b8c5a41b514a7dd9801a2806f"
+    ],
+    "b": [
+      [
+        "0x0932e788ecce626a98925c51361b4cc08781f02fb8e0759ca92fb7c3d3160ef5",
+        "0x0e0219198d4883c4b41dc7b56e6ca3ccdc301c630b86151ba6c504201cd3d24a"
+      ],
+      [
+        "0x1051ac5621cfc557e7933813e9f460ced9c580c612003dc69fc7eab30f578e2a",
+        "0x0acde37b7d38f49fc23f665ad39ebe45fbd1552b9a0c8c0524110150e1c9c354"
+      ]
+    ],
+    "c": [
+      "0x1b36821af6cc28df98c0e94b9bd6500645d85f495c85a47a762a235504bf735c",
+      "0x15db2284d2ea4ca6fbbbcb524db10b8dc020acf8ede37dbc6d3cdaa19cc73cd1"
+    ]
+  },
+  "inputs": [
+    "0x243854a91729770211b48ceb2db9dbcef71bf93d4e3ff8e97476c0fe63b586fa",
+    "0x243854a91729770211b48ceb2db9dbcef71bf93d4e3ff8e97476c0fe63b586fa"
+  ]
+}

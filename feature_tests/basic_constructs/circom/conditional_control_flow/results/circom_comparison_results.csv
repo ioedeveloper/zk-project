@@ -1,5 +1,5 @@
 Circuit,Description,CompileTime,Constraints,Info,R1CS_Size,WASM_Size,JS_Dir_Size,C++_Dir_Size
-arithmetic_approach,Arithmetic Constraints Approach,0.044,template instances: 1,,544 B,N/A,52K,216K
-component_approach,Component-Based Approach,0.045,template instances: 4,,544 B,N/A,52K,228K
+arithmetic_approach,Arithmetic Constraints Approach,0.123,template instances: 1;non-linear constraints: 2;linear constraints: 1;public inputs: 3;public outputs: 1;wires: 7;labels: 7,,636 B,N/A,52K,220K
+component_approach,Component-Based Approach,0.046,template instances: 4;non-linear constraints: 2;linear constraints: 3;public inputs: 3;public outputs: 1;wires: 9;labels: 17,,820 B,N/A,52K,228K
 native_if_else_attempt,Native If-Else Attempt,0.000,COMPILATION_FAILED,error[T2005]: Typing error found;    ┌─ ""native_if_else_attempt.circom"":19:9;    │; 19 │     if (condition == 1) {;    │         ^^^^^^^^^^^^^^ There are constraints depending on the value of the condition and it can be unknown during the constraint generation phase; ; previous errors were found,N/A,N/A,N/A,N/A
 native_if_else_vars,Native If-Else With Vars,0.000,COMPILATION_FAILED,error[T3001]: Non quadratic constraints are not allowed!;    ┌─ ""native_if_else_vars.circom"":32:5;    │; 32 │     out <== x + y;;    │     ^^^^^^^^^^^^^ found here;    │;    = call trace:;      ->NativeIfElseWithVars; ; previous errors were found,N/A,N/A,N/A,N/A

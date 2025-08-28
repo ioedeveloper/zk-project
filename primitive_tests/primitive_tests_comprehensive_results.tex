@@ -1,0 +1,26 @@
+\begin{adjustwidth}{-2.5 cm}{-2.5 cm}
+\centering
+\begin{threeparttable}[!htb]
+\centering 
+\caption{Comprehensive ZKP Framework Performance Comparison - Primitive Tests with Complete Proof Generation}
+\scriptsize
+\raggedleft
+\begin{tabular}{|p{2.5cm}|p{2cm}|p{2.5cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|}
+\hline
+\textbf{Language} & \textbf{Circuit} & \textbf{Constraint Count} & \textbf{Compile Time (s)} & \textbf{R1CS Size} & \textbf{Witness Size} & \textbf{Proof Size} & \textbf{Verif Key Size} & \textbf{Total Time (s)} & \textbf{Status} \\
+\hline
+Circom & SHA256 & 28,953 & 2.34 & 6.6 MB & 967 KB & 806 B & 10 KB & 49.36 & Complete \\
+\hline
+Circom & Hash Checker & 297 & 0.89 & 62 KB & 48 KB & 806 B & 10 KB & 13.76 & Complete \\
+\hline
+Noir & SHA256 & 191 ACIR + 585 Brillig & 1.67 & 393 B & 719 B & 2144 B & 1779 B & 75.0 & Complete \\
+\hline
+Noir & Hash Checker & 393 ACIR + 0 Brillig & 0.92 & 393 B & 16330 B & 2144 B & 1779 B & 3.2 & Complete \\
+\hline
+ZoKrates & SHA256 & 48,886 & 3.45 & 47 MB & 1.5 MB & 773 B & 9 KB & 73.61 & Complete \\
+\hline
+ZoKrates & Hash Checker & 299 & 1.23 & 80 KB & 1.9 MB & 773 B & 9 KB & 20.66 & Complete \\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{adjustwidth}

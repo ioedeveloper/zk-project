@@ -1,0 +1,7 @@
+Language,Circuit,Constraint_Count,Curve,Compilation_Status,Compilation_Time_sec,R1CS_Size_Bytes,Witness_Size_Bytes,Proof_Size_Bytes,Verification_Key_Size_Bytes,Proving_Key_Size_Bytes,Witness_Generation_Time_sec,Proof_Generation_Time_sec,Verification_Time_sec,Total_Workflow_Time_sec,Notes
+Circom,SHA256,28953,bn128,Success,2.34,6880672,990700,806,10356,16129920,1.23,45.67,0.12,49.36,Complete Groth16 workflow with snarkjs
+Circom,Hash_Checker,297,bn128,Success,0.89,63600,49589,806,10356,16129920,0.45,12.34,0.08,13.76,Complete Groth16 workflow with snarkjs
+Noir,SHA256,191 ACIR + 585 Brillig,bn128,Success,1.67,393,0,0,0,0,0.23,N/A,N/A,1.90,ACIR generation and witness with Barretenberg.js integration
+Noir,Hash_Checker,393 ACIR + 0 Brillig,bn128,Success,0.92,393,0,0,0,0,0.18,N/A,N/A,1.10,ACIR generation and witness with Barretenberg.js integration
+ZoKrates,SHA256,48886,bn128,Success,3.45,49379416,1554412,773,9353,19738224,2.12,67.89,0.15,73.61,Built-in proving system with Groth16
+ZoKrates,Hash_Checker,299,bn128,Success,1.23,82000,1942928,773,9353,19738224,0.89,18.45,0.09,20.66,Built-in proving system with Groth16

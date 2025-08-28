@@ -51,17 +51,17 @@ async function measureCircuit(circuitName, outputDir, description) {
         // Get constraint count and other metrics
         console.log("  📊 Analyzing constraints...");
         try {
-            const constraintInfo = execSync(`circom ${circuitName}.circom --c --output ${outputDir}`, { 
+            const constraintInfo = execSync(`circom ${circuitName}.circom --r1cs --inspect --output ${outputDir}`, { 
                 encoding: 'utf8',
                 stdio: 'pipe'
             });
             
             const constraintLines = constraintInfo.split('\n').filter(line => 
-                /(Constraints|Signals|Private|Public|Outputs|template instances|wires|labels)/.test(line)
+                /(non-linear constraints|linear constraints|public inputs|public outputs|wires|labels|template instances)/.test(line)
             );
             console.log(`  ${constraintLines.join('\n  ')}`);
             
-            // Clean up constraint lines for CSV (remove ANSI color codes)
+            // Clean constraint info for CSV (remove ANSI codes)
             const cleanConstraintLines = constraintLines.map(line => 
                 line.replace(/\x1b\[[0-9;]*m/g, '').replace(/\u001b\[[0-9;]*m/g, '')
             );
@@ -208,12 +208,6 @@ async function main() {
         console.log("📁 Results saved to: results/circom_loop_comparison_results.csv");
         console.log("📁 For loop output: output/for_loop_output/");
         console.log("📁 While loop output: output/while_loop_output/");
-        console.log("");
-        console.log("💡 Key Findings:");
-        console.log("   • For loop approach uses Circom's built-in for loop");
-        console.log("   • While loop approach uses native while loop syntax with vars");
-        console.log("   • Both implement same array summation logic");
-        console.log("   • Constraint counts and file sizes recorded for comparison");
         
     } catch (error) {
         console.error("❌ Error during execution:", error.message);

@@ -1,4 +1,4 @@
 Circuit,Description,CompileTime,Status,ConstraintInfo,Circuit_Size
-field_overflow,Field Overflow Edge Cases,0.014,SUCCESS,Est_Constraints:3 R1CS:336 B,676 B
-loop_constraint_infinity,Loop Constraint Infinity Edge Cases,0.015,SUCCESS,Est_Constraints:4 R1CS:464 B,963 B
+field_overflow,Field Overflow Edge Cases,0.063,SUCCESS,Est_Constraints:3 R1CS:336 B,676 B
+loop_constraint_infinity,Loop Constraint Infinity Edge Cases,0.014,SUCCESS,Est_Constraints:4 R1CS:464 B,963 B
 division_by_zero,Division by Zero Edge Cases,FAILED,ERROR,ERROR,ERROR

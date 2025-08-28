@@ -25,6 +25,8 @@ uint get_size_of_constants() {return 3;}
 
 uint get_size_of_io_map() {return 0;}
 
+uint get_size_of_bus_field_map() {return 0;}
+
 void release_memory_component(Circom_CalcWit* ctx, uint pos) {{
 
 if (pos != 0){{
@@ -66,7 +68,10 @@ ctx->componentMemory[coffset].subcomponents = new uint[0];
 }
 
 void WhileLoopApproach_0_run(uint ctx_index,Circom_CalcWit* ctx){
+FrElement* circuitConstants = ctx->circuitConstants;
 FrElement* signalValues = ctx->signalValues;
+FrElement expaux[2];
+FrElement lvar[2];
 u64 mySignalStart = ctx->componentMemory[ctx_index].signalStart;
 std::string myTemplateName = ctx->componentMemory[ctx_index].templateName;
 std::string myComponentName = ctx->componentMemory[ctx_index].componentName;
@@ -74,12 +79,10 @@ u64 myFather = ctx->componentMemory[ctx_index].idFather;
 u64 myId = ctx_index;
 u32* mySubcomponents = ctx->componentMemory[ctx_index].subcomponents;
 bool* mySubcomponentsParallel = ctx->componentMemory[ctx_index].subcomponentsParallel;
-FrElement* circuitConstants = ctx->circuitConstants;
 std::string* listOfTemplateMessages = ctx->listOfTemplateMessages;
-FrElement expaux[3];
-FrElement lvar[2];
 uint sub_component_aux;
 uint index_multiple_eq;
+int cmp_index_ref_load = -1;
 {
 PFrElement aux_dest = &lvar[0];
 // load src

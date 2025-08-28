@@ -1,0 +1,4 @@
+---
+description: Whenever i ask you to create a table in latex, use this format \begin{adjustwidth}{-2.5 cm}{-2.5 cm}\centering\begin{threeparttable}[!htb]\centering \caption{Circom Conditional Control Flow Test Results} \scriptsize     \raggedleft     \begin{tabular}{|p{4.5cm}|p{1cm}|p{3cm}|p{1.7cm}|p{1.7cm}|p{2cm}|} \hline         \textbf{Description} & \textbf{Compile Time (s)} & \textbf{Constraints} & \textbf{R1CS Size} & \textbf{JS Dir Size} & \textbf{C++ Dir Size} \\ \hline         Arithmetic Constraints Approach & 0.167 & template instances: 1 & 636 B & 52K & 220K \\ \hline         Component-Based Approach & 0.046 & template instances: 4 & 820 B & 52K & 228K \\ \hline         Native If-Else Attempt & 0.000 & COMPILATION\_FAILED & N/A & N/A & N/A \\ \hline         Native If-Else With Vars & 0.000 & COMPILATION\_FAILED & N/A & N/A & N/A \\ \hline     \end{tabular} \end{threeparttable}\end{adjustwidth}
+alwaysApply: false
+---

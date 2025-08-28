@@ -1,3 +1,3 @@
 Circuit,Description,CompileTime,Status,ConstraintInfo,JSON_Size,Target_Dir_Size
-for_loop_approach,For Loop Approach,0.137,SUCCESS,ACIR:1 Brillig:0 Width:Bounded { width: 4 },673 B,8.0K
-while_loop_approach,While Loop Approach,0.140,SUCCESS,ACIR:1 Brillig:0 Width:Bounded { width: 4 },674 B,8.0K
+for_loop_approach,for_loop_output,0.079,SUCCESS,ACIR:1 Brillig:0 Width:Bounded { width: 4 },792 B,8.0K
+while_loop_approach,while_loop_output,0.077,SUCCESS,ACIR:1 Brillig:0 Width:Bounded { width: 4 },848 B,8.0K

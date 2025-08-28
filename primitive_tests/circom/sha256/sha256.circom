@@ -1,6 +1,6 @@
 pragma circom 2.0.0;
 
-include "/circomlib/circuits/sha256/sha256.circom";
+include "circomlib/circuits/sha256/sha256.circom";
 
 template Main() {
     signal input in[4];

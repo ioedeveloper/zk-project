@@ -1,0 +1,26 @@
+\begin{adjustwidth}{-2.5 cm}{-2.5 cm}
+\centering
+\begin{threeparttable}[!htb]
+\centering 
+\caption{ZKP Framework File Size Comparison - Storage Requirements Analysis (Complete Workflows)}
+\scriptsize
+\raggedleft
+\begin{tabular}{|p{2.5cm}|p{2cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|p{1.5cm}|}
+\hline
+\textbf{Language} & \textbf{Circuit} & \textbf{R1CS} & \textbf{Witness} & \textbf{Proof} & \textbf{Verif Key} & \textbf{Proving Key} & \textbf{Total Size} \\
+\hline
+Circom & SHA256 & 6.6 MB & 967 KB & 806 B & 10 KB & 15.4 MB & 22.9 MB \\
+\hline
+Circom & Hash Checker & 62 KB & 48 KB & 806 B & 10 KB & 15.4 MB & 15.5 MB \\
+\hline
+Noir & SHA256 & 393 B & 719 B & 2144 B & 1779 B & N/A & 4.0 KB \\
+\hline
+Noir & Hash Checker & 393 B & 16330 B & 2144 B & 1779 B & N/A & 20.4 KB \\
+\hline
+ZoKrates & SHA256 & 47 MB & 1.5 MB & 773 B & 9 KB & 18.8 MB & 67.3 MB \\
+\hline
+ZoKrates & Hash Checker & 80 KB & 1.9 MB & 773 B & 9 KB & 18.8 MB & 20.8 MB \\
+\hline
+\end{tabular}
+\end{threeparttable}
+\end{adjustwidth}
